@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+{% block title %}Регистрация — DevLink{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-card card">
+    <h1>Регистрация</h1>
+    <p class="muted">Создай себе dev-паспорт. Логин будет твоим @никнеймом внутри платформы.</p>
+    <form method="post">
+      <label>
+        Логин
+        <input type="text" name="username" required>
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" required>
+      </label>
+      <label>
+        Пароль
+        <input type="password" name="password" required>
+      </label>
+      <button class="btn primary full" type="submit">Зарегистрироваться</button>
+      <p class="muted small">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+    </form>
+  </div>
+  <div class="auth-side card">
+    <h2>Кого ждём на DevLink</h2>
+    <ul class="hero-list small">
+      <li>геймдевов и программистов</li>
+      <li>дизайнеров, художников и техрайтеров</li>
+      <li>всех, кто хочет делать проекты по-взрослому</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+{% block title %}Вход — DevLink{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-card card">
+    <h1>Вход</h1>
+    <p class="muted">Залетай в свою команду, продолжай коммиты и апдейты.</p>
+    <form method="post">
+      <label>
+        Email или логин
+        <input type="text" name="email_or_username" required>
+      </label>
+      <label>
+        Пароль
+        <input type="password" name="password" required>
+      </label>
+      <button class="btn primary full" type="submit">Войти</button>
+      <p class="muted small">Нет аккаунта? <a href="{{ url_for('register') }}">Создать DevLink-профиль</a></p>
+    </form>
+  </div>
+  <div class="auth-side card">
+    <h2>Что даёт аккаунт</h2>
+    <ul class="hero-list small">
+      <li>Лента прогресса по своим проектам</li>
+      <li>Участие в чужих командах и проектах</li>
+      <li>Единое место для ссылок на Git, билд и таски</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

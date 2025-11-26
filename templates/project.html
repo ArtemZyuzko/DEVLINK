@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — проект DevLink{% endblock %}
+{% block content %}
+<section class="project-hero card">
+  <div class="project-hero-main">
+    <div>
+      <h1>{{ project.title }}</h1>
+      <p class="muted">Автор: <a href="{{ url_for('profile', username=project.username) }}">@{{ project.username }}</a></p>
+      {% if project.description %}
+        <p>{{ project.description }}</p>
+      {% endif %}
+      <div class="project-tags-row">
+        {% if project.tech_stack %}
+          <div class="tags">
+            {% for tech in project.tech_stack.split(',') %}
+              <span class="tag">{{ tech.strip() }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% if project.github_url %}
+          <a href="{{ project.github_url }}" target="_blank" class="tag github-tag">Открыть на GitHub</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="project-hero-side">
+    <div class="chip-row">
+      <span class="chip-label">Создан</span>
+      <span class="chip-value">{{ project.created_at[:10] }}</span>
+    </div>
+    <div class="chip-row">
+      <span class="chip-label">Командный режим</span>
+      <span class="chip-value">ON</span>
+    </div>
+  </div>
+</section>
+
+<section class="project-layout">
+  <div class="project-col left">
+    <div class="section-header compact">
+      <h2>Апдейты</h2>
+    </div>
+
+    {% if g.user %}
+      <div class="card form-card">
+        <form method="post" action="{{ url_for('project_update', project_id=project.id) }}">
+          <label>
+            Что сделал сегодня?
+            <textarea name="content" rows="3" required placeholder="Например: добавил систему матчмейкинга, пересобрал UI боя, пофиксил баги камеры…"></textarea>
+          </label>
+          <label>
+            URL скриншота (опционально)
+            <input type="url" name="image_url" placeholder="https://...">
+          </label>
+          <button class="btn primary" type="submit">Опубликовать апдейт</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if posts %}
+      <div class="feed">
+        {% for p in posts %}
+          <article class="card post small">
+            <header class="post-header">
+              <div class="avatar">{{ p.username[0]|upper }}</div>
+              <div>
+                <div class="user-line">
+                  <a href="{{ url_for('profile', username=p.username) }}">@{{ p.username }}</a>
+                </div>
+                <div class="post-meta">{{ p.created_at }}</div>
+              </div>
+            </header>
+            <p class="post-content">{{ p.content }}</p>
+            {% if p.image_url %}
+              <img src="{{ p.image_url }}" class="post-image" alt="скриншот проекта">
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Пока нет апдейтов. Добавь первый — зафиксируй старт проекта.</p>
+    {% endif %}
+  </div>
+
+  <div class="project-col middle">
+    <div class="card git-card">
+      <div class="section-header compact">
+        <h2>Git-панель</h2>
+      </div>
+      <p class="muted small">
+        Это упрощённая визуализация Git-активности. Можно руками отмечать ключевые коммиты, ветки и версии.
+      </p>
+
+      {% if owner_flag %}
+        <form class="git-form" method="post" action="{{ url_for('add_commit', project_id=project.id) }}">
+          <input type="text" name="message" placeholder="Сообщение коммита (fix movement sync)" required>
+          <div class="git-form-row">
+            <input type="text" name="branch" placeholder="Ветка (main, dev, ui)" >
+            <input type="text" name="hash" placeholder="Хэш (опционально)">
+          </div>
+          <button class="btn small primary" type="submit">Добавить коммит</button>
+        </form>
+      {% endif %}
+
+      {% if commits %}
+        <ul class="commit-list">
+          {% for c in commits %}
+            <li class="commit-item">
+              <div class="commit-main">
+                <span class="commit-hash">{{ c.hash }}</span>
+                <span class="commit-msg">{{ c.message }}</span>
+              </div>
+              <div class="commit-meta">
+                <span class="tag small">{{ c.branch }}</span>
+                <span class="muted small">by {{ c.author }} · {{ c.created_at }}</span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted small">Ещё нет отмеченных коммитов. Можно начать с первого стабильного билда.</p>
+      {% endif %}
+    </div>
+
+    <div class="card team-card">
+      <div class="section-header compact">
+        <h2>Команда</h2>
+      </div>
+      <ul class="team-list">
+        <li>
+          <span class="avatar tiny">{{ project.username[0]|upper }}</span>
+          <span class="team-name">@{{ project.username }}</span>
+          <span class="team-role">owner</span>
+        </li>
+        {% for c in collaborators %}
+          <li>
+            <span class="avatar tiny">{{ c.username[0]|upper }}</span>
+            <span class="team-name">@{{ c.username }}</span>
+            <span class="team-role">{{ c.role }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if owner_flag %}
+        <form class="invite-form" method="post" action="{{ url_for('invite_collaborator', project_id=project.id) }}">
+          <input type="text" name="username" placeholder="Ник пользователя" required>
+          <input type="text" name="role" placeholder="Роль (dev, artist, producer…)" >
+          <button class="btn small secondary" type="submit">Пригласить в проект</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="project-col right">
+    <div class="card chat-card">
+      <div class="section-header compact">
+        <h2>Чат проекта</h2>
+      </div>
+      <div class="chat-messages">
+        {% for m in messages %}
+          <div class="chat-message">
+            <div class="chat-meta">
+              <span class="chat-user">@{{ m.username }}</span>
+              <span class="chat-time">{{ m.created_at[11:16] }}</span>
+            </div>
+            <div class="chat-text">{{ m.content }}</div>
+          </div>
+        {% endfor %}
+        {% if not messages %}
+          <p class="muted small">Пока тихо. Можно использовать чат для созвонов, задач и быстрых апдейтов.</p>
+        {% endif %}
+      </div>
+      {% if g.user %}
+        <form class="chat-form" method="post" action="{{ url_for('project_chat', project_id=project.id) }}">
+          <input type="text" name="content" placeholder="Написать сообщение в чат…" required>
+          <button class="btn small primary" type="submit">Отправить</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card voice-card">
+      <div class="section-header compact">
+        <h2>Голосовой канал (прототип)</h2>
+      </div>
+      <p class="muted small">
+        Здесь может висеть WebRTC-комната для созвона команды. Сейчас это UI-заглушка — к ней можно
+        прикрутить свой сигналинг-сервер.
+      </p>
+      <button class="btn secondary full" type="button" id="voice-toggle">Подключиться к голосовому чату</button>
+      <p class="muted small" id="voice-status">Статус: отключен</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const btn = document.getElementById('voice-toggle');
+  const statusEl = document.getElementById('voice-status');
+  if (btn && statusEl) {
+    let active = false;
+    btn.addEventListener('click', () => {
+      active = !active;
+      if (active) {
+        statusEl.textContent = 'Статус: подключение (демо-режим, требуется WebRTC-сервер)';
+        btn.textContent = 'Отключиться от голосового чата';
+      } else {
+        statusEl.textContent = 'Статус: отключен';
+        btn.textContent = 'Подключиться к голосовому чату';
+      }
+    });
+  }
+</script>
+{% endblock %}

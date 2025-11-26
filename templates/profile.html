@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} — профиль DevLink{% endblock %}
+{% block content %}
+<section class="profile-header card">
+  <div class="avatar big">{{ profile_user.username[0]|upper }}</div>
+  <div class="profile-main">
+    <h1>@{{ profile_user.username }}</h1>
+    <p class="muted">{{ profile_user.bio or "Пока без описания. Можно превратить профиль в портфолио." }}</p>
+    <div class="profile-stats">
+      <div class="stat-chip">
+        <span class="stat-chip-label">Проекты</span>
+        <span class="stat-chip-value">{{ stats.projects_count or 0 }}</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-label">Апдейты</span>
+        <span class="stat-chip-value">{{ stats.posts_count or 0 }}</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-label">На DevLink с</span>
+        <span class="stat-chip-value">{{ profile_user.created_at[:10] }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>Проекты</h2>
+    {% if g.user and g.user['id'] == profile_user['id'] %}
+      <a class="btn small secondary" href="{{ url_for('new_project') }}">+ Новый проект</a>
+    {% endif %}
+  </div>
+  {% if projects %}
+    <div class="grid">
+      {% for pr in projects %}
+        <a class="card project-card" href="{{ url_for('project_view', project_id=pr.id) }}">
+          <h3>{{ pr.title }}</h3>
+          <p class="muted">{{ pr.description[:140] }}{% if pr.description|length > 140 %}…{% endif %}</p>
+          <div class="project-meta-row">
+            {% if pr.tech_stack %}
+              <div class="tags">
+                {% for tech in pr.tech_stack.split(',') %}
+                  <span class="tag">{{ tech.strip() }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if pr.github_url %}
+              <span class="tag github-tag">GitHub</span>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Пока нет проектов. Начни с одного — хотя бы с пет-проекта.</p>
+  {% endif %}
+</section>
+{% endblock %}

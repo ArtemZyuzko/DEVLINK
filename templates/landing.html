@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+{% block title %}DevLink — соцсеть для команд разработчиков{% endblock %}
+{% block content %}
+<section class="hero hero-grid">
+  <div class="hero-main card">
+    <h1>DevLink</h1>
+    <p class="hero-lead">
+      Платформа, где команды делают игры, сайты и продукты вместе: проекты, Git-лента, командный чат и
+      живая лента прогресса.
+    </p>
+    <ul class="hero-list">
+      <li>Создавай проекты и приглашай тиммейтов</li>
+      <li>Встрой Git-репозиторий и отмечай ключевые коммиты</li>
+      <li>Веди текстовый чат по каждому проекту</li>
+      <li>Готовь основу под голосовые созвоны и ревью</li>
+    </ul>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn primary">Начать с командой</a>
+      <a href="{{ url_for('login') }}" class="btn secondary">Уже в деле</a>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="card hero-mock">
+      <h2>Как выглядит проект внутри</h2>
+      <div class="mock-section">
+        <span class="mock-label">Проект</span>
+        <p class="muted">Top-down шутер · Unity, Photon, GitHub</p>
+      </div>
+      <div class="mock-columns">
+        <div class="mock-block">
+          <span class="mock-label">Git-лента</span>
+          <ul class="mock-list compact">
+            <li><span class="tag small">main</span> Sync netcode &amp; HP</li>
+            <li><span class="tag small">ui</span> New lobby screen</li>
+            <li><span class="tag small">feat</span> Weapons balancing pass</li>
+          </ul>
+        </div>
+        <div class="mock-block">
+          <span class="mock-label">Команда</span>
+          <ul class="mock-list compact">
+            <li>Артём — lead dev</li>
+            <li>Оля — UI/UX</li>
+            <li>Макс — netcode</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mock-section">
+        <span class="mock-label">Чат проекта</span>
+        <p class="muted">— Залил билд v0.3. Проверьте лобби и спавн ботов.</p>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat card">
+        <span class="stat-value">{{ stats.users_count or 0 }}</span>
+        <span class="stat-label">разработчиков</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-value">{{ stats.projects_count or 0 }}</span>
+        <span class="stat-label">проектов</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-value">{{ stats.posts_count or 0 }}</span>
+        <span class="stat-label">апдейтов</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% block title %}Новый проект — DevLink{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Создать проект</h1>
+  <p class="muted">Проект — это центр твоей команды: описание, стек, Git и командный чат.</p>
+  <form method="post">
+    <label>
+      Название проекта
+      <input type="text" name="title" required placeholder="Например: Frontline: Global War">
+    </label>
+    <label>
+      Краткое описание
+      <textarea name="description" rows="3" placeholder="Жанр, платформа, ключевая фича…"></textarea>
+    </label>
+    <label>
+      Технологии (через запятую)
+      <input type="text" name="tech_stack" placeholder="Unity, HTML5, Python">
+    </label>
+    <label>
+      Ссылка на GitHub (опционально)
+      <input type="url" name="github_url" placeholder="https://github.com/user/repo">
+    </label>
+    <button class="btn primary" type="submit">Создать</button>
+  </form>
+</div>
+{% endblock %}

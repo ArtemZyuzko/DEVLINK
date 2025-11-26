@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+{% block title %}Лента — DevLink{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Командная лента</h1>
+    <p class="muted">Свежие апдейты по проектам, над которыми работают команды.</p>
+  </div>
+</div>
+{% if posts %}
+  <div class="feed">
+    {% for p in posts %}
+      <article class="card post">
+        <header class="post-header">
+          <div class="avatar">{{ p.username[0]|upper }}</div>
+          <div>
+            <div class="user-line">
+              <a href="{{ url_for('profile', username=p.username) }}">@{{ p.username }}</a>
+              <span class="dot-sep"></span>
+              <span class="project-title">{{ p.project_title }}</span>
+            </div>
+            <div class="post-meta">{{ p.created_at }}</div>
+          </div>
+        </header>
+        <p class="post-content">{{ p.content }}</p>
+        {% if p.image_url %}
+          <img src="{{ p.image_url }}" class="post-image" alt="скриншот проекта">
+        {% endif %}
+        <footer class="post-footer">
+          <form method="post" action="{{ url_for('like_post', post_id=p.id) }}">
+            <button class="btn small secondary" type="submit">❤ Лайк</button>
+          </form>
+        </footer>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">Пока нет постов. Создай проект, пригласи друзей и сделайте первый апдейт.</p>
+{% endif %}
+{% endblock %}
